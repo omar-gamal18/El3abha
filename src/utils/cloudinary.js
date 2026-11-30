@@ -6,12 +6,12 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-const uploadToCloudinary = (buffer, folder) => {
+const uploadToCloudinary = (buffer, folder, resourceType = "image") => {
   return new Promise((resolve, reject) => {
     const uploadStream = cloudinary.uploader.upload_stream(
       {
         folder,
-        resource_type: "image",
+        resource_type: resourceType,
       },
       (error, result) => {
         if (error) {
@@ -25,8 +25,8 @@ const uploadToCloudinary = (buffer, folder) => {
   });
 };
 
-const deleteFromCloudinary = async (publicId) => {
-  return cloudinary.uploader.destroy(publicId);
+const deleteFromCloudinary = async (publicId, resourceType = "image") => {
+  return cloudinary.uploader.destroy(publicId, { resource_type: resourceType });
 };
 
 const getOptimizedImageUrl = (publicId) => {

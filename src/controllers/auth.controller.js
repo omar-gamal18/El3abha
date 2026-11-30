@@ -3,7 +3,7 @@ const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
-const AppError = require("../utils/AppError");
+const AppError = require("../utils/appError");
 const { sendSuccess } = require("../utils/apiResponse");
 const { sendEmail } = require("../utils/sendEmail");
 const db = require("../prismaClient");
@@ -11,11 +11,12 @@ const db = require("../prismaClient");
 const User = db.orm.public.User;
 
 const REFRESH_COOKIE = "refresh_token";
+const ACCESS_MINUTES = Number(process.env.JWT_ACCESS_EXPIRES_MINUTES);
 const REFRESH_DAYS = +process.env.JWT_REFRESH_EXPIRES_DAYS;
 
 const signAccessToken = (user) =>
   jwt.sign({ userId: user.id }, process.env.JWT_ACCESS_SECRET, {
-    expiresIn: process.env.JWT_ACCESS_EXPIRES_MINUTES,
+    expiresIn: `${ACCESS_MINUTES}m`,
   });
 
 const signRefreshToken = (user) =>
@@ -34,7 +35,15 @@ const refreshCookieOptions = {
 const sendAuthResponse = (res, user, message, statusCode) => {
   res.cookie(REFRESH_COOKIE, signRefreshToken(user), refreshCookieOptions);
 
-  const { password, ...safeUser } = user;
+  const safeUser = {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+    role: user.role,
+    isActive: user.isActive,
+    createdAt: user.createdAt,
+  };
 
   return sendSuccess(
     res,
@@ -74,6 +83,10 @@ exports.login = async (req, res, next) => {
   const { email, password } = req.body;
   const user = await User.first({ email });
 
+  if (user && !user.isActive) {
+    return next(new AppError("Your account is deactivated", 401));
+  }
+
   const isValid = await bcrypt.compare(
     password,
     user ? user.password : DUMMY_HASH,
@@ -106,7 +119,7 @@ exports.refresh = async (req, res, next) => {
   }
 
   const user = await User.first({ id: payload.userId });
-  if (!user) {
+  if (!user || !user.isActive) {
     res.clearCookie(REFRESH_COOKIE, { path: refreshCookieOptions.path });
     return next(new AppError("Session is no longer valid", 401));
   }
@@ -127,12 +140,10 @@ exports.forgotPassword = async (req, res, next) => {
   const user = await User.first({ email });
 
   if (!user) {
-    return next(
-      new AppError(`There is no user with this email: ${req.body.email}`, 404),
-    );
+    return sendSuccess(res, null, "If the account exists, a reset code was sent", 200);
   }
 
-  const resetCode = Math.floor(100000 + Math.random() * 900000).toString();
+  const resetCode = crypto.randomInt(100000, 1000000).toString();
   const hashedResetCode = createHash(resetCode);
 
   await User.where({ email }).update({
@@ -151,7 +162,12 @@ exports.forgotPassword = async (req, res, next) => {
     return next(new AppError("Error sending the email. Try again later.", 500));
   }
 
-  return sendSuccess(res, null, "Reset code sent to your email", 200);
+  return sendSuccess(
+    res,
+    null,
+    "If the account exists, a reset code was sent",
+    200,
+  );
 };
 
 const RESET_COOKIE = "resetToken";

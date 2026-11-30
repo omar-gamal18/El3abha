@@ -1,0 +1,848 @@
+[
+  {
+    "id": "table.AuditLog",
+    "label": "Create table \"AuditLog\"",
+    "summary": "Creates table \"AuditLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "AuditLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AuditLog\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AuditLog\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AuditLog\"",
+        "sql": "CREATE TABLE \"public\".\"AuditLog\" (\n  \"action\" text NOT NULL,\n  \"actorId\" int4 NOT NULL,\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"entityId\" int4 NOT NULL,\n  \"entityType\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"newState\" text,\n  \"previousState\" text,\n  \"reason\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AuditLog\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AuditLog\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.BlockedSlot",
+    "label": "Create table \"BlockedSlot\"",
+    "summary": "Creates table \"BlockedSlot\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "BlockedSlot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"BlockedSlot\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BlockedSlot\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"BlockedSlot\"",
+        "sql": "CREATE TABLE \"public\".\"BlockedSlot\" (\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"date\" date NOT NULL,\n  \"endTime\" text,\n  \"id\" SERIAL NOT NULL,\n  \"startTime\" text,\n  \"venueId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"BlockedSlot\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BlockedSlot\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.PayoutAccount",
+    "label": "Create table \"PayoutAccount\"",
+    "summary": "Creates table \"PayoutAccount\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PayoutAccount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PayoutAccount\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PayoutAccount\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PayoutAccount\"",
+        "sql": "CREATE TABLE \"public\".\"PayoutAccount\" (\n  \"accountReference\" text NOT NULL,\n  \"displayName\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"ownerId\" int4 NOT NULL,\n  \"provider\" text NOT NULL,\n  \"updatedAt\" timestamp(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PayoutAccount\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PayoutAccount\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.Review",
+    "label": "Create table \"Review\"",
+    "summary": "Creates table \"Review\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Review\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Review\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Review\"",
+        "sql": "CREATE TABLE \"public\".\"Review\" (\n  \"comment\" text,\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"deletedAt\" timestamp(3),\n  \"id\" SERIAL NOT NULL,\n  \"playerId\" int4 NOT NULL,\n  \"rating\" int4 NOT NULL,\n  \"venueId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Review\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Review\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.VenueSlot",
+    "label": "Create table \"VenueSlot\"",
+    "summary": "Creates table \"VenueSlot\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "VenueSlot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"VenueSlot\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"VenueSlot\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"VenueSlot\"",
+        "sql": "CREATE TABLE \"public\".\"VenueSlot\" (\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"endTime\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"isActive\" bool DEFAULT true NOT NULL,\n  \"priceOverride\" int4,\n  \"startTime\" text NOT NULL,\n  \"updatedAt\" timestamp(3) NOT NULL,\n  \"venueId\" int4 NOT NULL,\n  \"weekday\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"VenueSlot\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"VenueSlot\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Venue.deletedAt",
+    "label": "Add column \"deletedAt\" to \"Venue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "Venue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Venue",
+          "deletedAt"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"public\".\"Venue\" ADD COLUMN \"deletedAt\" timestamp(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Venue",
+          "deletedAt"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Venue.paymentRecipient",
+    "label": "Add column \"paymentRecipient\" to \"Venue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "paymentRecipient",
+        "table": "Venue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"paymentRecipient\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Venue",
+          "paymentRecipient"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"paymentRecipient\"",
+        "sql": "ALTER TABLE \"public\".\"Venue\" ADD COLUMN \"paymentRecipient\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"paymentRecipient\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Venue",
+          "paymentRecipient"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Venue.paymentRecipientName",
+    "label": "Add column \"paymentRecipientName\" to \"Venue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "paymentRecipientName",
+        "table": "Venue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"paymentRecipientName\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Venue",
+          "paymentRecipientName"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"paymentRecipientName\"",
+        "sql": "ALTER TABLE \"public\".\"Venue\" ADD COLUMN \"paymentRecipientName\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"paymentRecipientName\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Venue",
+          "paymentRecipientName"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AuditLog.AuditLog_actorId_createdAt_idx",
+    "label": "Create index \"AuditLog_actorId_createdAt_idx\" on \"AuditLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AuditLog_actorId_createdAt_idx",
+        "table": "AuditLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AuditLog_actorId_createdAt_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AuditLog_actorId_createdAt_idx\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AuditLog_actorId_createdAt_idx\"",
+        "sql": "CREATE INDEX \"AuditLog_actorId_createdAt_idx\" ON \"public\".\"AuditLog\" (\"actorId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AuditLog_actorId_createdAt_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AuditLog_actorId_createdAt_idx\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AuditLog.AuditLog_entityType_entityId_createdAt_idx",
+    "label": "Create index \"AuditLog_entityType_entityId_createdAt_idx\" on \"AuditLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AuditLog_entityType_entityId_createdAt_idx",
+        "table": "AuditLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AuditLog_entityType_entityId_createdAt_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AuditLog_entityType_entityId_createdAt_idx\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AuditLog_entityType_entityId_createdAt_idx\"",
+        "sql": "CREATE INDEX \"AuditLog_entityType_entityId_createdAt_idx\" ON \"public\".\"AuditLog\" (\"entityType\", \"entityId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AuditLog_entityType_entityId_createdAt_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AuditLog_entityType_entityId_createdAt_idx\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.BlockedSlot.BlockedSlot_venueId_date_idx",
+    "label": "Create index \"BlockedSlot_venueId_date_idx\" on \"BlockedSlot\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "BlockedSlot_venueId_date_idx",
+        "table": "BlockedSlot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BlockedSlot_venueId_date_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BlockedSlot_venueId_date_idx\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BlockedSlot_venueId_date_idx\"",
+        "sql": "CREATE INDEX \"BlockedSlot_venueId_date_idx\" ON \"public\".\"BlockedSlot\" (\"venueId\", \"date\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BlockedSlot_venueId_date_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BlockedSlot_venueId_date_idx\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PayoutAccount.PayoutAccount_ownerId_key",
+    "label": "Create index \"PayoutAccount_ownerId_key\" on \"PayoutAccount\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PayoutAccount_ownerId_key",
+        "table": "PayoutAccount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PayoutAccount_ownerId_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PayoutAccount_ownerId_key\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PayoutAccount_ownerId_key\"",
+        "sql": "CREATE UNIQUE INDEX \"PayoutAccount_ownerId_key\" ON \"public\".\"PayoutAccount\" (\"ownerId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PayoutAccount_ownerId_key\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PayoutAccount_ownerId_key\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Review.Review_venueId_deletedAt_idx",
+    "label": "Create index \"Review_venueId_deletedAt_idx\" on \"Review\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Review_venueId_deletedAt_idx",
+        "table": "Review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Review_venueId_deletedAt_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Review_venueId_deletedAt_idx\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Review_venueId_deletedAt_idx\"",
+        "sql": "CREATE INDEX \"Review_venueId_deletedAt_idx\" ON \"public\".\"Review\" (\"venueId\", \"deletedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Review_venueId_deletedAt_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Review_venueId_deletedAt_idx\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Venue.Venue_deletedAt_idx",
+    "label": "Create index \"Venue_deletedAt_idx\" on \"Venue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Venue_deletedAt_idx",
+        "table": "Venue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Venue_deletedAt_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Venue_deletedAt_idx\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Venue_deletedAt_idx\"",
+        "sql": "CREATE INDEX \"Venue_deletedAt_idx\" ON \"public\".\"Venue\" (\"deletedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Venue_deletedAt_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Venue_deletedAt_idx\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.VenueSlot.VenueSlot_venueId_weekday_isActive_idx",
+    "label": "Create index \"VenueSlot_venueId_weekday_isActive_idx\" on \"VenueSlot\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "VenueSlot_venueId_weekday_isActive_idx",
+        "table": "VenueSlot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"VenueSlot_venueId_weekday_isActive_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"VenueSlot_venueId_weekday_isActive_idx\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"VenueSlot_venueId_weekday_isActive_idx\"",
+        "sql": "CREATE INDEX \"VenueSlot_venueId_weekday_isActive_idx\" ON \"public\".\"VenueSlot\" (\"venueId\", \"weekday\", \"isActive\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"VenueSlot_venueId_weekday_isActive_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"VenueSlot_venueId_weekday_isActive_idx\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AuditLog.AuditLog_actorId_fkey",
+    "label": "Add foreign key \"AuditLog_actorId_fkey\" on \"AuditLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AuditLog_actorId_fkey",
+        "table": "AuditLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AuditLog_actorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AuditLog_actorId_fkey",
+          "public",
+          "\"public\".\"AuditLog\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AuditLog_actorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AuditLog\"\nADD CONSTRAINT \"AuditLog_actorId_fkey\"\nFOREIGN KEY (\"actorId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AuditLog_actorId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AuditLog_actorId_fkey",
+          "public",
+          "\"public\".\"AuditLog\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.BlockedSlot.BlockedSlot_venueId_fkey",
+    "label": "Add foreign key \"BlockedSlot_venueId_fkey\" on \"BlockedSlot\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "BlockedSlot_venueId_fkey",
+        "table": "BlockedSlot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"BlockedSlot_venueId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BlockedSlot_venueId_fkey",
+          "public",
+          "\"public\".\"BlockedSlot\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"BlockedSlot_venueId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"BlockedSlot\"\nADD CONSTRAINT \"BlockedSlot_venueId_fkey\"\nFOREIGN KEY (\"venueId\")\nREFERENCES \"public\".\"Venue\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"BlockedSlot_venueId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BlockedSlot_venueId_fkey",
+          "public",
+          "\"public\".\"BlockedSlot\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PayoutAccount.PayoutAccount_ownerId_fkey",
+    "label": "Add foreign key \"PayoutAccount_ownerId_fkey\" on \"PayoutAccount\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PayoutAccount_ownerId_fkey",
+        "table": "PayoutAccount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PayoutAccount_ownerId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PayoutAccount_ownerId_fkey",
+          "public",
+          "\"public\".\"PayoutAccount\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PayoutAccount_ownerId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PayoutAccount\"\nADD CONSTRAINT \"PayoutAccount_ownerId_fkey\"\nFOREIGN KEY (\"ownerId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PayoutAccount_ownerId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PayoutAccount_ownerId_fkey",
+          "public",
+          "\"public\".\"PayoutAccount\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Review.Review_venueId_fkey",
+    "label": "Add foreign key \"Review_venueId_fkey\" on \"Review\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Review_venueId_fkey",
+        "table": "Review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Review_venueId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Review_venueId_fkey",
+          "public",
+          "\"public\".\"Review\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Review_venueId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Review\"\nADD CONSTRAINT \"Review_venueId_fkey\"\nFOREIGN KEY (\"venueId\")\nREFERENCES \"public\".\"Venue\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Review_venueId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Review_venueId_fkey",
+          "public",
+          "\"public\".\"Review\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Review.Review_playerId_fkey",
+    "label": "Add foreign key \"Review_playerId_fkey\" on \"Review\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Review_playerId_fkey",
+        "table": "Review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Review_playerId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Review_playerId_fkey",
+          "public",
+          "\"public\".\"Review\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Review_playerId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Review\"\nADD CONSTRAINT \"Review_playerId_fkey\"\nFOREIGN KEY (\"playerId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Review_playerId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Review_playerId_fkey",
+          "public",
+          "\"public\".\"Review\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.VenueSlot.VenueSlot_venueId_fkey",
+    "label": "Add foreign key \"VenueSlot_venueId_fkey\" on \"VenueSlot\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "VenueSlot_venueId_fkey",
+        "table": "VenueSlot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"VenueSlot_venueId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "VenueSlot_venueId_fkey",
+          "public",
+          "\"public\".\"VenueSlot\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"VenueSlot_venueId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"VenueSlot\"\nADD CONSTRAINT \"VenueSlot_venueId_fkey\"\nFOREIGN KEY (\"venueId\")\nREFERENCES \"public\".\"Venue\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"VenueSlot_venueId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "VenueSlot_venueId_fkey",
+          "public",
+          "\"public\".\"VenueSlot\""
+        ]
+      }
+    ]
+  }
+]

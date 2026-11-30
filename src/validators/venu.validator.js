@@ -1,14 +1,12 @@
-const { body, param } = require("express-validator");
+const { body, param, query } = require("express-validator");
 
 const validate = require("../middlewares/validateErrors.middleware");
+const db = require("../prismaClient");
 
 const SPORT_CATEGORIES = [
   "football",
-  "padel",
   "basketball",
-  "tennis",
-  "squash",
-  "volleyball",
+  "padel",
 ];
 const PITCH_SIZES = [
   "five_a_side",
@@ -81,11 +79,23 @@ const city = text("city", "City", 2, 50);
 const neighborhood = text("neighborhood", "Neighborhood", 2, 50);
 const streetAddress = text("streetAddress", "Street address", 5, 150);
 
-const sportCategory = enumField(
-  "sportCategory",
-  "Sport category",
-  SPORT_CATEGORIES,
-);
+const sportCategory = body("sportCategory")
+  .trim()
+  .notEmpty()
+  .withMessage("Sport category is required")
+  .bail()
+  .custom(async (value) => {
+    const categories = await db.orm.public.SportCategoryRecord.where({
+      isActive: true,
+    }).all();
+    const allowed = categories.length
+      ? categories.map((category) => category.slug)
+      : SPORT_CATEGORIES;
+    if (!allowed.includes(String(value).trim().toLocaleLowerCase())) {
+      throw new Error("Sport category is not active");
+    }
+    return true;
+  });
 const pitchSize = enumField("pitchSize", "Pitch size", PITCH_SIZES);
 const surface = enumField("surface", "Surface", PITCH_SURFACES);
 
@@ -134,10 +144,74 @@ const closingTime = time("closingTime", "Closing time")
   .withMessage("Closing time must differ from opening time");
 
 const image = body("image")
-  .custom((_, { req }) => Boolean(req.file))
+  .custom(
+    (_, { req }) =>
+      Boolean(req.file) ||
+      (Array.isArray(req.files) && req.files.length > 0) ||
+      Boolean(
+        req.files &&
+          Object.values(req.files).some(
+            (files) => Array.isArray(files) && files.length > 0,
+          ),
+      ),
+  )
   .withMessage("A venue photo is required");
 
 const id = param("id").isInt({ min: 1 }).withMessage("Invalid venue ID");
+
+exports.publicVenueQuery = [
+  query("search").optional().trim().isLength({ max: 100 }),
+  query("q").optional().trim().isLength({ max: 100 }),
+  query("location").optional().trim().isLength({ max: 100 }),
+  query("city").optional().trim().isLength({ max: 50 }),
+  query("sport").optional().trim().isLength({ max: 50 }),
+  query("date")
+    .optional()
+    .matches(/^\d{4}-\d{2}-\d{2}$/)
+    .bail()
+    .isISO8601({ strict: true, strictSeparator: true }),
+  query("minPrice").optional().isInt({ min: 0 }),
+  query("maxPrice")
+    .optional()
+    .isInt({ min: 0 })
+    .bail()
+    .custom((maxPrice, { req }) =>
+      req.query.minPrice === undefined ||
+      Number(maxPrice) >= Number(req.query.minPrice),
+    )
+    .withMessage("maxPrice must be greater than or equal to minPrice"),
+  query("page").optional().isInt({ min: 1 }),
+  query("limit").optional().isInt({ min: 1, max: 50 }),
+  query("sort")
+    .optional()
+    .custom((sort) =>
+      String(sort)
+        .split(",")
+        .every((field) =>
+          ["name", "city", "hourlyPrice", "rating", "createdAt"].includes(
+            field.replace(/^-/, ""),
+          ),
+        ),
+    )
+    .withMessage("Invalid sort field"),
+  validate,
+];
+
+exports.publicReviewQuery = [
+  query("page").optional().isInt({ min: 1 }),
+  query("limit").optional().isInt({ min: 1, max: 50 }),
+  query("sort")
+    .optional()
+    .custom((sort) =>
+      String(sort)
+        .split(",")
+        .every((field) =>
+          ["createdAt", "rating"].includes(field.replace(/^-/, "")),
+        ),
+    )
+    .withMessage("Invalid sort field"),
+  validate,
+];
 
 const rejectionReason = text("rejectionReason", "Rejection reason", 5, 500);
 

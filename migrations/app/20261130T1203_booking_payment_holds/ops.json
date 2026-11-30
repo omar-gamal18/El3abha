@@ -1,0 +1,643 @@
+[
+  {
+    "id": "addNativeEnumValue.BookingStatus.pending_payment",
+    "label": "Add value \"pending_payment\" to enum type \"BookingStatus\"",
+    "summary": "Adds value \"pending_payment\" to enum type \"BookingStatus\". A newly added enum value cannot be used until the transaction that adds it commits, so a migration that both appends a value and uses it in the same step will fail at apply.",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "BookingStatus"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure enum type \"BookingStatus\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_type\" AS \"t\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"t\".\"typtype\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BookingStatus",
+          "e"
+        ]
+      },
+      {
+        "description": "ensure value \"pending_payment\" is absent from enum type \"BookingStatus\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BookingStatus",
+          "pending_payment"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add value \"pending_payment\" to enum type \"BookingStatus\"",
+        "sql": "ALTER TYPE \"public\".\"BookingStatus\" ADD VALUE 'pending_payment'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"pending_payment\" exists on enum type \"BookingStatus\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BookingStatus",
+          "pending_payment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.BookingStatus.expired",
+    "label": "Add value \"expired\" to enum type \"BookingStatus\"",
+    "summary": "Adds value \"expired\" to enum type \"BookingStatus\". A newly added enum value cannot be used until the transaction that adds it commits, so a migration that both appends a value and uses it in the same step will fail at apply.",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "BookingStatus"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure enum type \"BookingStatus\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_type\" AS \"t\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"t\".\"typtype\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BookingStatus",
+          "e"
+        ]
+      },
+      {
+        "description": "ensure value \"expired\" is absent from enum type \"BookingStatus\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BookingStatus",
+          "expired"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add value \"expired\" to enum type \"BookingStatus\"",
+        "sql": "ALTER TYPE \"public\".\"BookingStatus\" ADD VALUE 'expired'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"expired\" exists on enum type \"BookingStatus\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BookingStatus",
+          "expired"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.Booking.Booking_venueId_date_startTime_key",
+    "label": "Drop index \"Booking_venueId_date_startTime_key\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Booking_venueId_date_startTime_key",
+        "table": "Booking"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Booking_venueId_date_startTime_key\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Booking_venueId_date_startTime_key\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"Booking_venueId_date_startTime_key\"",
+        "sql": "DROP INDEX \"public\".\"Booking_venueId_date_startTime_key\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Booking_venueId_date_startTime_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Booking_venueId_date_startTime_key\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Booking.activeSlotKey",
+    "label": "Add column \"activeSlotKey\" to \"Booking\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "activeSlotKey",
+        "table": "Booking"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"activeSlotKey\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "activeSlotKey"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"activeSlotKey\"",
+        "sql": "ALTER TABLE \"public\".\"Booking\" ADD COLUMN \"activeSlotKey\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"activeSlotKey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "activeSlotKey"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Booking.currency",
+    "label": "Add column \"currency\" to \"Booking\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "currency",
+        "table": "Booking"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "currency"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"public\".\"Booking\" ADD COLUMN \"currency\" text DEFAULT 'EGP' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "currency"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Booking.holdExpiresAt",
+    "label": "Add column \"holdExpiresAt\" to \"Booking\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "holdExpiresAt",
+        "table": "Booking"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"holdExpiresAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "holdExpiresAt"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"holdExpiresAt\"",
+        "sql": "ALTER TABLE \"public\".\"Booking\" ADD COLUMN \"holdExpiresAt\" timestamp(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"holdExpiresAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "holdExpiresAt"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Booking.paymentRecipientNameSnapshot",
+    "label": "Add column \"paymentRecipientNameSnapshot\" to \"Booking\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "paymentRecipientNameSnapshot",
+        "table": "Booking"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"paymentRecipientNameSnapshot\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "paymentRecipientNameSnapshot"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"paymentRecipientNameSnapshot\"",
+        "sql": "ALTER TABLE \"public\".\"Booking\" ADD COLUMN \"paymentRecipientNameSnapshot\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"paymentRecipientNameSnapshot\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "paymentRecipientNameSnapshot"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Booking.paymentRecipientSnapshot",
+    "label": "Add column \"paymentRecipientSnapshot\" to \"Booking\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "paymentRecipientSnapshot",
+        "table": "Booking"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"paymentRecipientSnapshot\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "paymentRecipientSnapshot"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"paymentRecipientSnapshot\"",
+        "sql": "ALTER TABLE \"public\".\"Booking\" ADD COLUMN \"paymentRecipientSnapshot\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"paymentRecipientSnapshot\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "paymentRecipientSnapshot"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Booking.serviceFeeCents",
+    "label": "Add column \"serviceFeeCents\" to \"Booking\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "serviceFeeCents",
+        "table": "Booking"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"serviceFeeCents\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "serviceFeeCents"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"serviceFeeCents\"",
+        "sql": "ALTER TABLE \"public\".\"Booking\" ADD COLUMN \"serviceFeeCents\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"serviceFeeCents\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "serviceFeeCents"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Booking.totalAmountCents",
+    "label": "Add column \"totalAmountCents\" to \"Booking\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "totalAmountCents",
+        "table": "Booking"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"totalAmountCents\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "totalAmountCents"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"totalAmountCents\"",
+        "sql": "ALTER TABLE \"public\".\"Booking\" ADD COLUMN \"totalAmountCents\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"totalAmountCents\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "totalAmountCents"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Booking.venueFeeCents",
+    "label": "Add column \"venueFeeCents\" to \"Booking\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "venueFeeCents",
+        "table": "Booking"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"venueFeeCents\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "venueFeeCents"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"venueFeeCents\"",
+        "sql": "ALTER TABLE \"public\".\"Booking\" ADD COLUMN \"venueFeeCents\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"venueFeeCents\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "venueFeeCents"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.dropNotNull.Booking.receiptPublicId",
+    "label": "Drop NOT NULL on \"Booking\".\"receiptPublicId\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "receiptPublicId",
+        "table": "Booking"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"receiptPublicId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "receiptPublicId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop NOT NULL on \"receiptPublicId\"",
+        "sql": "ALTER TABLE \"public\".\"Booking\" ALTER COLUMN \"receiptPublicId\" DROP NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"receiptPublicId\" is nullable",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "receiptPublicId",
+          "YES"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.dropNotNull.Booking.receiptUrl",
+    "label": "Drop NOT NULL on \"Booking\".\"receiptUrl\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "receiptUrl",
+        "table": "Booking"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"receiptUrl\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "receiptUrl"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop NOT NULL on \"receiptUrl\"",
+        "sql": "ALTER TABLE \"public\".\"Booking\" ALTER COLUMN \"receiptUrl\" DROP NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"receiptUrl\" is nullable",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "receiptUrl",
+          "YES"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Booking.Booking_activeSlotKey_key",
+    "label": "Create index \"Booking_activeSlotKey_key\" on \"Booking\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Booking_activeSlotKey_key",
+        "table": "Booking"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Booking_activeSlotKey_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Booking_activeSlotKey_key\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Booking_activeSlotKey_key\"",
+        "sql": "CREATE UNIQUE INDEX \"Booking_activeSlotKey_key\" ON \"public\".\"Booking\" (\"activeSlotKey\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Booking_activeSlotKey_key\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Booking_activeSlotKey_key\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Booking.Booking_venueId_date_startTime_idx",
+    "label": "Create index \"Booking_venueId_date_startTime_idx\" on \"Booking\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Booking_venueId_date_startTime_idx",
+        "table": "Booking"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Booking_venueId_date_startTime_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Booking_venueId_date_startTime_idx\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Booking_venueId_date_startTime_idx\"",
+        "sql": "CREATE INDEX \"Booking_venueId_date_startTime_idx\" ON \"public\".\"Booking\" (\"venueId\", \"date\", \"startTime\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Booking_venueId_date_startTime_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Booking_venueId_date_startTime_idx\""
+        ]
+      }
+    ]
+  }
+]

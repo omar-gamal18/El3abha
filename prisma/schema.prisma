@@ -19,9 +19,17 @@ model User {
     passwordResetToken    String?
     passwordResetExpires  DateTime?
     passwordResetVerified Boolean   @default(false)
+    ownerVerificationStatus String?
+    ownerVerifiedAt          DateTime?
+    ownerVerificationReason  String?
+    ownerVerifiedById        Int?
 
     venues   Venue[]
     bookings Booking[]
+    reviews  Review[]
+    auditLogs AuditLog[]
+    payoutAccount PayoutAccount?
+    resolvedComplaints Complaint[] @relation("ComplaintResolver")
 
     @@index([passwordResetCode])
     @@index([passwordResetToken])
@@ -39,7 +47,7 @@ model Venue {
     owner   User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
 
     name            String
-    sportCategory   SportCategory
+    sportCategory   String
     pitchSize       PitchSize
     surface         PitchSurface
     description     String
@@ -56,6 +64,9 @@ model Venue {
     photos     VenuePhoto[]
     facilities Facility[]   @default([])
     bookings   Booking[]
+    reviews    Review[]
+    slots      VenueSlot[]
+    blockedSlots BlockedSlot[]
 
     openingTime String @default("12:00")
     closingTime String @default("03:00")
@@ -63,6 +74,11 @@ model Venue {
     status          VenueStatus @default(pending)
     isActive        Boolean     @default(true)
     rejectionReason String?
+    paymentRecipient     String?
+    paymentRecipientName String?
+    deletedAt            DateTime?
+    reviewedById         Int?
+    reviewedAt           DateTime?
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
@@ -70,6 +86,7 @@ model Venue {
     @@index([ownerId])
     @@index([city, neighborhood])
     @@index([status, isActive])
+    @@index([deletedAt])
 }
 
 model VenuePhoto {
@@ -80,6 +97,111 @@ model VenuePhoto {
     venue    Venue  @relation(fields: [venueId], references: [id], onDelete: Cascade)
 
     @@index([venueId])
+}
+
+model VenueSlot {
+    id            Int      @id @default(autoincrement())
+    venueId       Int
+    venue         Venue    @relation(fields: [venueId], references: [id], onDelete: Cascade)
+    weekday       Int
+    startTime     String
+    endTime       String
+    priceOverride Int?
+    isActive      Boolean  @default(true)
+    createdAt     DateTime @default(now())
+    updatedAt     DateTime @updatedAt
+
+    @@index([venueId, weekday, isActive])
+}
+
+model BlockedSlot {
+    id        Int      @id @default(autoincrement())
+    venueId   Int
+    venue     Venue    @relation(fields: [venueId], references: [id], onDelete: Cascade)
+    date      DateTime @db.Date
+    startTime String?
+    endTime   String?
+    createdAt DateTime @default(now())
+
+    @@index([venueId, date])
+}
+
+model Review {
+    id        Int       @id @default(autoincrement())
+    venueId   Int
+    venue     Venue     @relation(fields: [venueId], references: [id], onDelete: Cascade)
+    playerId  Int
+    player    User      @relation(fields: [playerId], references: [id], onDelete: Cascade)
+    rating    Int
+    comment   String?
+    createdAt DateTime  @default(now())
+    deletedAt DateTime?
+
+    @@index([venueId, deletedAt])
+}
+
+model AuditLog {
+    id           Int      @id @default(autoincrement())
+    actorId      Int
+    actor        User     @relation(fields: [actorId], references: [id], onDelete: Cascade)
+    entityType   String
+    entityId     Int
+    action       String
+    previousState String?
+    newState     String?
+    reason       String?
+    createdAt    DateTime @default(now())
+
+    @@index([entityType, entityId, createdAt])
+    @@index([actorId, createdAt])
+}
+
+model SportCategoryRecord {
+    id             Int      @id @default(autoincrement())
+    slug           String   @unique
+    name           String
+    normalizedName String   @unique
+    description    String?
+    isActive       Boolean  @default(true)
+    createdAt      DateTime @default(now())
+    updatedAt      DateTime @updatedAt
+
+    @@index([isActive, name])
+}
+
+model Complaint {
+    id           Int       @id @default(autoincrement())
+    category     String
+    title        String
+    description  String
+    status       String    @default("open")
+    resolution   String?
+    createdAt    DateTime  @default(now())
+    resolvedAt   DateTime?
+    resolvedById Int?
+    resolvedBy   User?     @relation("ComplaintResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+    @@index([status, category, createdAt])
+}
+
+model PlatformSetting {
+    id        Int      @id @default(autoincrement())
+    key       String   @unique
+    value     String
+    updatedBy Int
+    updatedAt DateTime @updatedAt
+
+    @@index([updatedBy])
+}
+
+model PayoutAccount {
+    id                Int      @id @default(autoincrement())
+    ownerId           Int      @unique
+    owner             User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+    provider          String
+    displayName       String
+    accountReference  String
+    updatedAt         DateTime @updatedAt
 }
 
 enum SportCategory {
@@ -133,20 +255,28 @@ model Booking {
     startTime String
     endTime   String
 
-    totalPrice  Int
-    depositPaid Int
-    remaining   Int
+    totalPrice       Int
+    depositPaid      Int
+    remaining        Int
+    venueFeeCents    Int       @default(0)
+    serviceFeeCents  Int       @default(0)
+    totalAmountCents Int       @default(0)
+    currency         String    @default("EGP")
+    holdExpiresAt    DateTime?
+    activeSlotKey    String?   @unique
+    paymentRecipientSnapshot     String?
+    paymentRecipientNameSnapshot String?
 
     notes           String?
-    receiptUrl      String
-    receiptPublicId String
+    receiptUrl      String?
+    receiptPublicId String?
 
     status          BookingStatus @default(pending)
     rejectionReason String?
 
     createdAt DateTime @default(now())
 
-    @@unique([venueId, date, startTime])
+    @@index([venueId, date, startTime])
     @@index([playerId])
     @@index([venueId, date])
 }
@@ -156,4 +286,6 @@ enum BookingStatus {
     confirmed
     rejected
     cancelled
+    pending_payment
+    expired
 }

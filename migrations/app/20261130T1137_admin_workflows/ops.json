@@ -1,0 +1,700 @@
+[
+  {
+    "id": "table.Complaint",
+    "label": "Create table \"Complaint\"",
+    "summary": "Creates table \"Complaint\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Complaint"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Complaint\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Complaint\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Complaint\"",
+        "sql": "CREATE TABLE \"public\".\"Complaint\" (\n  \"category\" text NOT NULL,\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"description\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"resolution\" text,\n  \"resolvedAt\" timestamp(3),\n  \"resolvedById\" int4,\n  \"status\" text DEFAULT 'open' NOT NULL,\n  \"title\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Complaint\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Complaint\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.PlatformSetting",
+    "label": "Create table \"PlatformSetting\"",
+    "summary": "Creates table \"PlatformSetting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PlatformSetting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PlatformSetting\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlatformSetting\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PlatformSetting\"",
+        "sql": "CREATE TABLE \"public\".\"PlatformSetting\" (\n  \"id\" SERIAL NOT NULL,\n  \"key\" text NOT NULL,\n  \"updatedAt\" timestamp(3) NOT NULL,\n  \"updatedBy\" int4 NOT NULL,\n  \"value\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PlatformSetting\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlatformSetting\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.SportCategoryRecord",
+    "label": "Create table \"SportCategoryRecord\"",
+    "summary": "Creates table \"SportCategoryRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SportCategoryRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SportCategoryRecord\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SportCategoryRecord\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SportCategoryRecord\"",
+        "sql": "CREATE TABLE \"public\".\"SportCategoryRecord\" (\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"description\" text,\n  \"id\" SERIAL NOT NULL,\n  \"isActive\" bool DEFAULT true NOT NULL,\n  \"name\" text NOT NULL,\n  \"normalizedName\" text NOT NULL,\n  \"slug\" text NOT NULL,\n  \"updatedAt\" timestamp(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SportCategoryRecord\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SportCategoryRecord\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.ownerVerificationReason",
+    "label": "Add column \"ownerVerificationReason\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "ownerVerificationReason",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"ownerVerificationReason\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "ownerVerificationReason"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"ownerVerificationReason\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"ownerVerificationReason\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"ownerVerificationReason\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "ownerVerificationReason"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.ownerVerificationStatus",
+    "label": "Add column \"ownerVerificationStatus\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "ownerVerificationStatus",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"ownerVerificationStatus\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "ownerVerificationStatus"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"ownerVerificationStatus\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"ownerVerificationStatus\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"ownerVerificationStatus\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "ownerVerificationStatus"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.ownerVerifiedAt",
+    "label": "Add column \"ownerVerifiedAt\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "ownerVerifiedAt",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"ownerVerifiedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "ownerVerifiedAt"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"ownerVerifiedAt\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"ownerVerifiedAt\" timestamp(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"ownerVerifiedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "ownerVerifiedAt"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.ownerVerifiedById",
+    "label": "Add column \"ownerVerifiedById\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "ownerVerifiedById",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"ownerVerifiedById\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "ownerVerifiedById"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"ownerVerifiedById\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"ownerVerifiedById\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"ownerVerifiedById\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "ownerVerifiedById"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Venue.reviewedAt",
+    "label": "Add column \"reviewedAt\" to \"Venue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "reviewedAt",
+        "table": "Venue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"reviewedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Venue",
+          "reviewedAt"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"reviewedAt\"",
+        "sql": "ALTER TABLE \"public\".\"Venue\" ADD COLUMN \"reviewedAt\" timestamp(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"reviewedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Venue",
+          "reviewedAt"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Venue.reviewedById",
+    "label": "Add column \"reviewedById\" to \"Venue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "reviewedById",
+        "table": "Venue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"reviewedById\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Venue",
+          "reviewedById"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"reviewedById\"",
+        "sql": "ALTER TABLE \"public\".\"Venue\" ADD COLUMN \"reviewedById\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"reviewedById\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Venue",
+          "reviewedById"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterType.Venue.sportCategory",
+    "label": "Alter type of \"Venue\".\"sportCategory\" to text",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sportCategory",
+        "table": "Venue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sportCategory\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Venue",
+          "sportCategory"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "alter type of \"sportCategory\"",
+        "sql": "ALTER TABLE \"public\".\"Venue\" ALTER COLUMN \"sportCategory\" TYPE text USING \"sportCategory\"::text",
+        "meta": {
+          "convertedColumn": {
+            "table": "Venue",
+            "column": "sportCategory",
+            "by": "conversion"
+          }
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sportCategory\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Venue",
+          "sportCategory",
+          "text"
+        ]
+      }
+    ],
+    "meta": {
+      "warning": "TABLE_REWRITE"
+    }
+  },
+  {
+    "id": "index.Complaint.Complaint_status_category_createdAt_idx",
+    "label": "Create index \"Complaint_status_category_createdAt_idx\" on \"Complaint\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Complaint_status_category_createdAt_idx",
+        "table": "Complaint"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Complaint_status_category_createdAt_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Complaint_status_category_createdAt_idx\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Complaint_status_category_createdAt_idx\"",
+        "sql": "CREATE INDEX \"Complaint_status_category_createdAt_idx\" ON \"public\".\"Complaint\" (\"status\", \"category\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Complaint_status_category_createdAt_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Complaint_status_category_createdAt_idx\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PlatformSetting.PlatformSetting_key_key",
+    "label": "Create index \"PlatformSetting_key_key\" on \"PlatformSetting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PlatformSetting_key_key",
+        "table": "PlatformSetting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PlatformSetting_key_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlatformSetting_key_key\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PlatformSetting_key_key\"",
+        "sql": "CREATE UNIQUE INDEX \"PlatformSetting_key_key\" ON \"public\".\"PlatformSetting\" (\"key\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PlatformSetting_key_key\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlatformSetting_key_key\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PlatformSetting.PlatformSetting_updatedBy_idx",
+    "label": "Create index \"PlatformSetting_updatedBy_idx\" on \"PlatformSetting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PlatformSetting_updatedBy_idx",
+        "table": "PlatformSetting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PlatformSetting_updatedBy_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlatformSetting_updatedBy_idx\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PlatformSetting_updatedBy_idx\"",
+        "sql": "CREATE INDEX \"PlatformSetting_updatedBy_idx\" ON \"public\".\"PlatformSetting\" (\"updatedBy\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PlatformSetting_updatedBy_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlatformSetting_updatedBy_idx\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SportCategoryRecord.SportCategoryRecord_isActive_name_idx",
+    "label": "Create index \"SportCategoryRecord_isActive_name_idx\" on \"SportCategoryRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SportCategoryRecord_isActive_name_idx",
+        "table": "SportCategoryRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SportCategoryRecord_isActive_name_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SportCategoryRecord_isActive_name_idx\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SportCategoryRecord_isActive_name_idx\"",
+        "sql": "CREATE INDEX \"SportCategoryRecord_isActive_name_idx\" ON \"public\".\"SportCategoryRecord\" (\"isActive\", \"name\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SportCategoryRecord_isActive_name_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SportCategoryRecord_isActive_name_idx\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SportCategoryRecord.SportCategoryRecord_normalizedName_key",
+    "label": "Create index \"SportCategoryRecord_normalizedName_key\" on \"SportCategoryRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SportCategoryRecord_normalizedName_key",
+        "table": "SportCategoryRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SportCategoryRecord_normalizedName_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SportCategoryRecord_normalizedName_key\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SportCategoryRecord_normalizedName_key\"",
+        "sql": "CREATE UNIQUE INDEX \"SportCategoryRecord_normalizedName_key\" ON \"public\".\"SportCategoryRecord\" (\"normalizedName\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SportCategoryRecord_normalizedName_key\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SportCategoryRecord_normalizedName_key\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SportCategoryRecord.SportCategoryRecord_slug_key",
+    "label": "Create index \"SportCategoryRecord_slug_key\" on \"SportCategoryRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SportCategoryRecord_slug_key",
+        "table": "SportCategoryRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SportCategoryRecord_slug_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SportCategoryRecord_slug_key\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SportCategoryRecord_slug_key\"",
+        "sql": "CREATE UNIQUE INDEX \"SportCategoryRecord_slug_key\" ON \"public\".\"SportCategoryRecord\" (\"slug\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SportCategoryRecord_slug_key\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SportCategoryRecord_slug_key\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Complaint.Complaint_resolvedById_fkey",
+    "label": "Add foreign key \"Complaint_resolvedById_fkey\" on \"Complaint\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Complaint_resolvedById_fkey",
+        "table": "Complaint"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Complaint_resolvedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Complaint_resolvedById_fkey",
+          "public",
+          "\"public\".\"Complaint\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Complaint_resolvedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Complaint\"\nADD CONSTRAINT \"Complaint_resolvedById_fkey\"\nFOREIGN KEY (\"resolvedById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Complaint_resolvedById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Complaint_resolvedById_fkey",
+          "public",
+          "\"public\".\"Complaint\""
+        ]
+      }
+    ]
+  }
+]
