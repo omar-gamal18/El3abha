@@ -7,13 +7,16 @@ const {
   getVenueSlots,
   createBooking,
   getMyBookings,
+  getBookingById,
   getVenueBookings,
   updateBookingStatus,
 } = require("../controllers/bookings.controller");
+const { ownerId } = require("../validators/owner.validator");
 
 const router = Router();
 
 router.get("/venues/:id/slots", protect, getVenueSlots);
+router.get("/venues/:id/availability", getVenueSlots);
 
 router.post(
   "/bookings",
@@ -24,6 +27,14 @@ router.post(
 );
 
 router.get("/bookings/my", protect, allowedTo("PLAYER"), getMyBookings);
+
+router.get(
+  "/bookings/:id",
+  protect,
+  allowedTo("PLAYER", "OWNER", "ADMIN"),
+  ownerId,
+  getBookingById,
+);
 
 router.get(
   "/bookings/venue/:venueId",

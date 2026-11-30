@@ -22,6 +22,9 @@ model User {
 
     venues   Venue[]
     bookings Booking[]
+    reviews  Review[]
+    auditLogs AuditLog[]
+    payoutAccount PayoutAccount?
 
     @@index([passwordResetCode])
     @@index([passwordResetToken])
@@ -56,6 +59,9 @@ model Venue {
     photos     VenuePhoto[]
     facilities Facility[]   @default([])
     bookings   Booking[]
+    reviews    Review[]
+    slots      VenueSlot[]
+    blockedSlots BlockedSlot[]
 
     openingTime String @default("12:00")
     closingTime String @default("03:00")
@@ -63,6 +69,9 @@ model Venue {
     status          VenueStatus @default(pending)
     isActive        Boolean     @default(true)
     rejectionReason String?
+    paymentRecipient     String?
+    paymentRecipientName String?
+    deletedAt            DateTime?
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
@@ -70,6 +79,7 @@ model Venue {
     @@index([ownerId])
     @@index([city, neighborhood])
     @@index([status, isActive])
+    @@index([deletedAt])
 }
 
 model VenuePhoto {
@@ -80,6 +90,73 @@ model VenuePhoto {
     venue    Venue  @relation(fields: [venueId], references: [id], onDelete: Cascade)
 
     @@index([venueId])
+}
+
+model VenueSlot {
+    id            Int      @id @default(autoincrement())
+    venueId       Int
+    venue         Venue    @relation(fields: [venueId], references: [id], onDelete: Cascade)
+    weekday       Int
+    startTime     String
+    endTime       String
+    priceOverride Int?
+    isActive      Boolean  @default(true)
+    createdAt     DateTime @default(now())
+    updatedAt     DateTime @updatedAt
+
+    @@index([venueId, weekday, isActive])
+}
+
+model BlockedSlot {
+    id        Int      @id @default(autoincrement())
+    venueId   Int
+    venue     Venue    @relation(fields: [venueId], references: [id], onDelete: Cascade)
+    date      DateTime @db.Date
+    startTime String?
+    endTime   String?
+    createdAt DateTime @default(now())
+
+    @@index([venueId, date])
+}
+
+model Review {
+    id        Int       @id @default(autoincrement())
+    venueId   Int
+    venue     Venue     @relation(fields: [venueId], references: [id], onDelete: Cascade)
+    playerId  Int
+    player    User      @relation(fields: [playerId], references: [id], onDelete: Cascade)
+    rating    Int
+    comment   String?
+    createdAt DateTime  @default(now())
+    deletedAt DateTime?
+
+    @@index([venueId, deletedAt])
+}
+
+model AuditLog {
+    id           Int      @id @default(autoincrement())
+    actorId      Int
+    actor        User     @relation(fields: [actorId], references: [id], onDelete: Cascade)
+    entityType   String
+    entityId     Int
+    action       String
+    previousState String?
+    newState     String?
+    reason       String?
+    createdAt    DateTime @default(now())
+
+    @@index([entityType, entityId, createdAt])
+    @@index([actorId, createdAt])
+}
+
+model PayoutAccount {
+    id                Int      @id @default(autoincrement())
+    ownerId           Int      @unique
+    owner             User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+    provider          String
+    displayName       String
+    accountReference  String
+    updatedAt         DateTime @updatedAt
 }
 
 enum SportCategory {

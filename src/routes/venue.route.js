@@ -17,7 +17,7 @@ const {
   createVenueValidator,
   venueIdValidator,
   rejectVenueValidator,
-} = require("../validators/venue.validator");
+} = require("../validators/venu.validator");
 
 const { protect, allowedTo } = require("../middlewares/auth.middleware");
 const upload = require("../middlewares/upload.middleware");

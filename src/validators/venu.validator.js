@@ -134,7 +134,17 @@ const closingTime = time("closingTime", "Closing time")
   .withMessage("Closing time must differ from opening time");
 
 const image = body("image")
-  .custom((_, { req }) => Boolean(req.file))
+  .custom(
+    (_, { req }) =>
+      Boolean(req.file) ||
+      (Array.isArray(req.files) && req.files.length > 0) ||
+      Boolean(
+        req.files &&
+          Object.values(req.files).some(
+            (files) => Array.isArray(files) && files.length > 0,
+          ),
+      ),
+  )
   .withMessage("A venue photo is required");
 
 const id = param("id").isInt({ min: 1 }).withMessage("Invalid venue ID");

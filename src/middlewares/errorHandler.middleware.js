@@ -23,6 +23,7 @@ const errorHandler = (err, req, res, next) => {
     success: false,
     error: {
       message,
+      ...(err.code ? { code: err.code } : {}),
     },
   };
 

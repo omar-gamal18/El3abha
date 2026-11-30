@@ -1,4 +1,4 @@
-const AppError = require("../utils/AppError");
+const AppError = require("../utils/appError");
 const { sendSuccess } = require("../utils/apiResponse");
 const db = require("../prismaClient");
 
@@ -9,6 +9,12 @@ const {
 } = require("../utils/cloudinary");
 
 const Venue = db.orm.public.Venue;
+const Booking = db.orm.public.Booking;
+
+const withoutPaymentRecipient = (venue) => {
+  const { paymentRecipient, paymentRecipientName, ...publicVenue } = venue;
+  return publicVenue;
+};
 
 const findOwnedVenue = async (req) => {
   const id = Number(req.params.id);
@@ -19,7 +25,7 @@ const findOwnedVenue = async (req) => {
 
   const venue = await Venue.whereUnique({ id }).first();
 
-  if (!venue) {
+  if (!venue || venue.deletedAt) {
     throw new AppError("No venue found with that ID", 404);
   }
 
@@ -96,11 +102,15 @@ exports.getAllVenues = async (req, res, next) => {
   const venues = await Venue.where({
     status: "approved",
     isActive: true,
+    deletedAt: null,
   }).all();
 
   return sendSuccess(
     res,
-    { results: venues.length, data: { venues } },
+    {
+      results: venues.length,
+      data: { venues: venues.map(withoutPaymentRecipient) },
+    },
     "data retrieved successfully",
     200,
   );
@@ -115,7 +125,7 @@ exports.getVenue = async (req, res, next) => {
 
   const venue = await Venue.whereUnique({ id }).first();
 
-  if (!venue) {
+  if (!venue || venue.deletedAt) {
     return next(new AppError("No venue found with that ID", 404));
   }
 
@@ -129,14 +139,17 @@ exports.getVenue = async (req, res, next) => {
 
   return sendSuccess(
     res,
-    { data: { venue } },
+    { data: { venue: withoutPaymentRecipient(venue) } },
     "data retrieved successfully",
     200,
   );
 };
 
 exports.getMyVenues = async (req, res, next) => {
-  const venues = await Venue.where({ ownerId: req.user.id }).all();
+  const venues = await Venue.where({
+    ownerId: req.user.id,
+    deletedAt: null,
+  }).all();
   return sendSuccess(
     res,
     { results: venues.length, data: { venues } },
@@ -152,7 +165,7 @@ exports.pauseVenue = async (req, res, next) => {
     isActive: false,
   });
 
-  if (!venue) {
+  if (!venue || venue.deletedAt) {
     return next(new AppError("No venue found with that ID", 404));
   }
 
@@ -185,22 +198,34 @@ exports.resumeVenue = async (req, res, next) => {
 
 exports.deleteVenue = async (req, res, next) => {
   const venue = await findOwnedVenue(req);
-
-  const deletedVenue = await Venue.whereUnique({ id: venue.id }).delete();
-
-  if (!venue) {
-    return next(new AppError("No venue found with that ID", 404));
+  const bookings = await Booking.where({ venueId: venue.id }).all();
+  if (
+    bookings.some(
+      (booking) =>
+        booking.status === "pending" || booking.status === "confirmed",
+    )
+  ) {
+    return next(
+      new AppError("Venue has active bookings and cannot be deleted", 409),
+    );
   }
 
+  await Venue.whereUnique({ id: venue.id }).update({
+    deletedAt: new Date(),
+    isActive: false,
+  });
   return sendSuccess(res, null, "", 204);
 };
 
 exports.getAllVenuesAdmin = async (req, res, next) => {
-  const venues = await Venue.all();
+  const venues = await Venue.where({ deletedAt: null }).all();
 
   return sendSuccess(
     res,
-    { results: venues.length, data: { venues } },
+    {
+      results: venues.length,
+      data: { venues: venues.map(withoutPaymentRecipient) },
+    },
     "data retrieved successfully",
     200,
   );
@@ -221,7 +246,12 @@ exports.approveVenue = async (req, res, next) => {
     return next(new AppError("No venue found with that ID", 404));
   }
 
-  return sendSuccess(res, { data: { venue } }, "Venue approved ", 200);
+  return sendSuccess(
+    res,
+    { data: { venue: withoutPaymentRecipient(venue) } },
+    "Venue approved ",
+    200,
+  );
 };
 
 exports.rejectVenue = async (req, res, next) => {
@@ -240,5 +270,10 @@ exports.rejectVenue = async (req, res, next) => {
     return next(new AppError("No venue found with that ID", 404));
   }
 
-  return sendSuccess(res, { data: { venue } }, "Venue rejected", 200);
+  return sendSuccess(
+    res,
+    { data: { venue: withoutPaymentRecipient(venue) } },
+    "Venue rejected",
+    200,
+  );
 };

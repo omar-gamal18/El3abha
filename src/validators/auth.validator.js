@@ -1,7 +1,7 @@
 const { body } = require("express-validator");
 
 const validate = require("../middlewares/validateErrors.middleware");
-const AppError = require("../utils/AppError");
+const AppError = require("../utils/appError");
 
 const name = body("name")
   .trim()
