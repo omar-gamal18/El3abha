@@ -31,6 +31,10 @@ exports.protect = async (req, res, next) => {
     );
   }
 
+  if (!currentUser.isActive) {
+    return next(new AppError("Your account is deactivated", 401));
+  }
+
   if (currentUser.passwordChangedAt) {
     const changedTimestamp = parseInt(
       currentUser.passwordChangedAt.getTime() / 1000,

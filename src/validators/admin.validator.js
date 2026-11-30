@@ -11,6 +11,13 @@ const dateFilter = (field) =>
       return date.toISOString().slice(0, 10) === value;
     })
     .withMessage(`${field} must use YYYY-MM-DD format`);
+const dateRange = query("_dateRange")
+  .custom((_, { req }) =>
+    !req.query.from ||
+    !req.query.to ||
+    String(req.query.from) <= String(req.query.to),
+  )
+  .withMessage("from must be on or before to");
 const pagination = [
   query("page").optional().isInt({ min: 1 }),
   query("limit").optional().isInt({ min: 1, max: 50 }),
@@ -65,6 +72,7 @@ const venueList = [
   query("city").optional().trim().isLength({ max: 80 }),
   dateFilter("from"),
   dateFilter("to"),
+  dateRange,
   sortFields([
     "name",
     "city",
@@ -126,6 +134,7 @@ const bookingList = [
   query("venueId").optional().isInt({ min: 1 }),
   dateFilter("from"),
   dateFilter("to"),
+  dateRange,
   sortFields([
     "date",
     "createdAt",
@@ -179,6 +188,7 @@ const complaintList = [
   query("category").optional().trim().isLength({ max: 80 }),
   dateFilter("from"),
   dateFilter("to"),
+  dateRange,
   sortFields(["createdAt", "status", "category"]),
   ...pagination,
   validate,
@@ -186,6 +196,7 @@ const complaintList = [
 
 const resolveComplaint = [
   id,
+  body("status").equals("resolved").withMessage("status must be resolved"),
   body("resolution").trim().isLength({ min: 3, max: 2000 }),
   validate,
 ];
@@ -194,12 +205,13 @@ const activityList = [
   query("action").optional().trim().isLength({ max: 100 }),
   dateFilter("from"),
   dateFilter("to"),
+  dateRange,
   sortFields(["createdAt", "action"]),
   ...pagination,
   validate,
 ];
 
-const reports = [dateFilter("from"), dateFilter("to"), validate];
+const reports = [dateFilter("from"), dateFilter("to"), dateRange, validate];
 
 module.exports = {
   activityList,

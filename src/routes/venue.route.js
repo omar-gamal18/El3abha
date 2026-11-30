@@ -4,8 +4,6 @@ const {
   getAllVenues,
   getVenue,
   getAllVenuesAdmin,
-  approveVenue,
-  rejectVenue,
   pauseVenue,
   resumeVenue,
   getMyVenues,
@@ -16,15 +14,18 @@ const {
 const {
   createVenueValidator,
   venueIdValidator,
-  rejectVenueValidator,
 } = require("../validators/venu.validator");
 
 const { protect, allowedTo } = require("../middlewares/auth.middleware");
 const upload = require("../middlewares/upload.middleware");
+const adminVenues = require("../controllers/adminVenue.controller");
+const adminValidate = require("../validators/admin.validator");
+const adminOperations = require("../controllers/adminOperations.controller");
 
 const router = Router();
 
 router.get("/", getAllVenues);
+router.get("/categories", adminOperations.listPublicCategories);
 
 router.get("/my", protect, allowedTo("OWNER"), getMyVenues);
 router.get("/admin/all", protect, allowedTo("ADMIN"), getAllVenuesAdmin);
@@ -62,7 +63,16 @@ router.delete(
 
 router.use(allowedTo("ADMIN"));
 
-router.patch("/:id/approve", venueIdValidator, approveVenue);
-router.patch("/:id/reject", rejectVenueValidator, rejectVenue);
+router.patch(
+  "/:id/approve",
+  venueIdValidator,
+  adminValidate.id,
+  adminVenues.approveVenue,
+);
+router.patch(
+  "/:id/reject",
+  adminValidate.rejectVenue,
+  adminVenues.rejectVenue,
+);
 
 module.exports = router;

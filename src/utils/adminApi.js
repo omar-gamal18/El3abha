@@ -87,8 +87,13 @@ const inDateRange = (date, from, to) => {
     (!to || value <= String(to).slice(0, 10));
 };
 
-const normalizeCsvCell = (value) =>
-  `"${String(value ?? "").replace(/"/g, '""')}"`;
+const normalizeCsvCell = (value) => {
+  const text = String(value ?? "");
+  const safeText = /^[\s\u0000-\u001f]*[=+\-@]/.test(text)
+    ? `'${text}`
+    : text;
+  return `"${safeText.replace(/"/g, '""')}"`;
+};
 
 const adminReport = async ({ from, to } = {}) => {
   const [bookings, venues] = await Promise.all([

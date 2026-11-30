@@ -115,11 +115,12 @@ exports.listBookings = async (req, res, next) => {
 
 exports.getBooking = async (req, res, next) => {
   try {
-    const booking = await Booking.where({ id: Number(req.params.id) })
+    let booking = await Booking.where({ id: Number(req.params.id) })
       .include("venue")
       .include("player")
       .first();
     if (!booking) return next(new AppError("Booking not found", 404));
+    [booking] = await expirePaymentHolds([booking]);
     return sendSuccess(
       res,
       {

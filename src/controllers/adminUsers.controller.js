@@ -42,6 +42,7 @@ exports.listUsers = async (req, res, next) => {
     if (req.query.verificationStatus) {
       users = users.filter(
         (user) =>
+          user.role === "OWNER" &&
           (user.ownerVerificationStatus || "pending") ===
           req.query.verificationStatus,
       );

@@ -104,6 +104,30 @@ exports.listCategories = async (req, res, next) => {
   }
 };
 
+exports.listPublicCategories = async (req, res, next) => {
+  try {
+    await ensureDefaultCategories();
+    const categories = await Category.where({ isActive: true }).all();
+    categories.sort((left, right) => left.name.localeCompare(right.name));
+    return sendSuccess(
+      res,
+      {
+        data: {
+          categories: categories.map(({ id, slug, name, description }) => ({
+            id,
+            slug,
+            name,
+            description,
+          })),
+        },
+      },
+      "categories retrieved",
+    );
+  } catch (error) {
+    return next(error);
+  }
+};
+
 exports.createCategory = async (req, res, next) => {
   const name = normalizeText(req.body.name);
   const normalizedName = name.toLocaleLowerCase();
@@ -276,6 +300,7 @@ exports.getComplaint = async (req, res, next) => {
 
 exports.resolveComplaint = async (req, res, next) => {
   const id = Number(req.params.id);
+  const status = req.body.status;
   const resolution = normalizeText(req.body.resolution);
   try {
     const current = await Complaint.whereUnique({ id }).first();
@@ -290,7 +315,7 @@ exports.resolveComplaint = async (req, res, next) => {
         id,
         status: current.status,
       }).update({
-        status: "resolved",
+        status,
         resolution,
         resolvedById: req.user.id,
         resolvedAt: new Date(),

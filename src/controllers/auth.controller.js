@@ -74,6 +74,10 @@ exports.login = async (req, res, next) => {
   const { email, password } = req.body;
   const user = await User.first({ email });
 
+  if (user && !user.isActive) {
+    return next(new AppError("Your account is deactivated", 401));
+  }
+
   const isValid = await bcrypt.compare(
     password,
     user ? user.password : DUMMY_HASH,
@@ -106,7 +110,7 @@ exports.refresh = async (req, res, next) => {
   }
 
   const user = await User.first({ id: payload.userId });
-  if (!user) {
+  if (!user || !user.isActive) {
     res.clearCookie(REFRESH_COOKIE, { path: refreshCookieOptions.path });
     return next(new AppError("Session is no longer valid", 401));
   }
