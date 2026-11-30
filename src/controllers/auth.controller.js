@@ -11,11 +11,12 @@ const db = require("../prismaClient");
 const User = db.orm.public.User;
 
 const REFRESH_COOKIE = "refresh_token";
+const ACCESS_MINUTES = Number(process.env.JWT_ACCESS_EXPIRES_MINUTES);
 const REFRESH_DAYS = +process.env.JWT_REFRESH_EXPIRES_DAYS;
 
 const signAccessToken = (user) =>
   jwt.sign({ userId: user.id }, process.env.JWT_ACCESS_SECRET, {
-    expiresIn: process.env.JWT_ACCESS_EXPIRES_MINUTES,
+    expiresIn: `${ACCESS_MINUTES}m`,
   });
 
 const signRefreshToken = (user) =>
@@ -34,7 +35,15 @@ const refreshCookieOptions = {
 const sendAuthResponse = (res, user, message, statusCode) => {
   res.cookie(REFRESH_COOKIE, signRefreshToken(user), refreshCookieOptions);
 
-  const { password, ...safeUser } = user;
+  const safeUser = {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+    role: user.role,
+    isActive: user.isActive,
+    createdAt: user.createdAt,
+  };
 
   return sendSuccess(
     res,

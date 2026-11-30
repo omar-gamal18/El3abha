@@ -16,9 +16,6 @@ const defaults = [
   "football",
   "basketball",
   "padel",
-  "tennis",
-  "squash",
-  "volleyball",
 ];
 
 const ensureDefaultCategories = async () => {

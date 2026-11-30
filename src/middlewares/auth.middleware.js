@@ -21,7 +21,12 @@ exports.protect = async (req, res, next) => {
     );
   }
 
-  const decoded = jwt.verify(token, process.env.JWT_ACCESS_SECRET);
+  let decoded;
+  try {
+    decoded = jwt.verify(token, process.env.JWT_ACCESS_SECRET);
+  } catch {
+    return next(new AppError("Invalid or expired access token", 401));
+  }
 
   const currentUser = await User.first({ id: decoded.userId });
 

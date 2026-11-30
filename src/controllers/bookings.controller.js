@@ -421,7 +421,18 @@ exports.getMyBookings = async (req, res) => {
       data: {
         bookings: bookings.map((booking) => {
           const { receiptPublicId, activeSlotKey, ...publicBooking } = booking;
-          return { ...publicBooking, ...bookingAmounts(booking) };
+          return {
+            ...publicBooking,
+            ...bookingAmounts(booking),
+            venue: booking.venue
+              ? {
+                  id: booking.venue.id,
+                  name: booking.venue.name,
+                  city: booking.venue.city,
+                  neighborhood: booking.venue.neighborhood,
+                }
+              : undefined,
+          };
         }),
       },
     },

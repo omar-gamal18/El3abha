@@ -5,11 +5,8 @@ const db = require("../prismaClient");
 
 const SPORT_CATEGORIES = [
   "football",
-  "padel",
   "basketball",
-  "tennis",
-  "squash",
-  "volleyball",
+  "padel",
 ];
 const PITCH_SIZES = [
   "five_a_side",
