@@ -1,6 +1,7 @@
 const { body, param } = require("express-validator");
 
 const validate = require("../middlewares/validateErrors.middleware");
+const db = require("../prismaClient");
 
 const SPORT_CATEGORIES = [
   "football",
@@ -81,11 +82,23 @@ const city = text("city", "City", 2, 50);
 const neighborhood = text("neighborhood", "Neighborhood", 2, 50);
 const streetAddress = text("streetAddress", "Street address", 5, 150);
 
-const sportCategory = enumField(
-  "sportCategory",
-  "Sport category",
-  SPORT_CATEGORIES,
-);
+const sportCategory = body("sportCategory")
+  .trim()
+  .notEmpty()
+  .withMessage("Sport category is required")
+  .bail()
+  .custom(async (value) => {
+    const categories = await db.orm.public.SportCategoryRecord.where({
+      isActive: true,
+    }).all();
+    const allowed = categories.length
+      ? categories.map((category) => category.slug)
+      : SPORT_CATEGORIES;
+    if (!allowed.includes(String(value).trim().toLocaleLowerCase())) {
+      throw new Error("Sport category is not active");
+    }
+    return true;
+  });
 const pitchSize = enumField("pitchSize", "Pitch size", PITCH_SIZES);
 const surface = enumField("surface", "Surface", PITCH_SURFACES);
 

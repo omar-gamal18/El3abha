@@ -39,6 +39,8 @@ const dateString = (date) => {
   return new Date(date).toISOString().slice(0, 10);
 };
 
+const cairoLocalDateString = (date) => cairoDate(new Date(date));
+
 const weekdayForDate = (date) => new Date(`${date}T00:00:00.000Z`).getUTCDay();
 
 const timeMinutes = (time) => {
@@ -49,6 +51,27 @@ const timeMinutes = (time) => {
 const intervalsOverlap = (startA, endA, startB, endB) =>
   startA < endB && startB < endA;
 
+const moneyFromCents = (cents) => {
+  const value = Number(cents);
+  const whole = Math.floor(value / 100);
+  const fraction = Math.abs(value % 100);
+  return `${whole}.${String(fraction).padStart(2, "0")}`;
+};
+
+const bookingAmounts = (booking) => {
+  const venueFeeCents =
+    Number(booking.venueFeeCents) || Number(booking.totalPrice) * 100;
+  const serviceFeeCents = Number(booking.serviceFeeCents) || 0;
+  const totalAmountCents =
+    Number(booking.totalAmountCents) || venueFeeCents + serviceFeeCents;
+  return {
+    venueFee: moneyFromCents(venueFeeCents),
+    serviceFee: moneyFromCents(serviceFeeCents),
+    totalAmount: moneyFromCents(totalAmountCents),
+    currency: booking.currency || "EGP",
+  };
+};
+
 const isFutureBooking = (booking, now = new Date()) => {
   const date = dateString(booking.date);
   return (
@@ -57,15 +80,42 @@ const isFutureBooking = (booking, now = new Date()) => {
   );
 };
 
-const isActiveBooking = (booking) =>
-  booking.status === "pending" || booking.status === "confirmed";
+const isActiveBooking = (booking, now = new Date()) =>
+  booking.status === "pending" ||
+  booking.status === "confirmed" ||
+  (booking.status === "pending_payment" &&
+    booking.holdExpiresAt &&
+    new Date(booking.holdExpiresAt) > now);
+
+const expirePaymentHolds = async (bookings, model = Booking, now = new Date()) =>
+  Promise.all(
+    bookings.map(async (booking) => {
+      if (
+        booking.status !== "pending_payment" ||
+        !booking.holdExpiresAt ||
+        new Date(booking.holdExpiresAt) > now
+      ) {
+        return booking;
+      }
+      const expired = await model
+        .where({
+          id: booking.id,
+          status: "pending_payment",
+          holdExpiresAt: booking.holdExpiresAt,
+        })
+        .update({ status: "expired", activeSlotKey: null });
+      return expired || (await model.where({ id: booking.id }).first()) || booking;
+    }),
+  );
 
 const normalizeBookingState = (state) =>
   ({
     PENDING_REVIEW: "pending",
+    PENDING_PAYMENT: "pending_payment",
     CONFIRMED: "confirmed",
     REJECTED: "rejected",
     CANCELLED: "cancelled",
+    EXPIRED: "expired",
   })[state] || state;
 
 const getOwnerVenues = async (ownerId, includeDeleted = false) =>
@@ -78,10 +128,11 @@ const getOwnerBookings = async (ownerId) => {
   const venueIds = venues.map((venue) => venue.id);
   if (!venueIds.length) return [];
 
-  return Booking.where((booking) => booking.venueId.in(venueIds))
+  const bookings = await Booking.where((booking) => booking.venueId.in(venueIds))
     .include("venue")
     .include("player")
     .all();
+  return expirePaymentHolds(bookings);
 };
 
 const ownerBookingResponse = (booking, includeReceipt = false) => {
@@ -95,6 +146,8 @@ const ownerBookingResponse = (booking, includeReceipt = false) => {
     totalPrice: booking.totalPrice,
     depositPaid: booking.depositPaid,
     remaining: booking.remaining,
+    ...bookingAmounts(booking),
+    holdExpiresAt: booking.holdExpiresAt,
     notes: booking.notes,
     status: booking.status,
     rejectionReason: booking.rejectionReason,
@@ -173,13 +226,17 @@ const sortItems = (items, sort, allowlist, defaultSort) => {
 module.exports = {
   CAIRO_TIME_ZONE,
   cairoDate,
+  cairoLocalDateString,
   cairoTime,
+  bookingAmounts,
   dateString,
+  expirePaymentHolds,
   getOwnerBookings,
   getOwnerVenues,
   intervalsOverlap,
   isActiveBooking,
   isFutureBooking,
+  moneyFromCents,
   normalizeBookingState,
   ownerBookingResponse,
   pageItems,

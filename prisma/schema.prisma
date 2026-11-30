@@ -19,12 +19,17 @@ model User {
     passwordResetToken    String?
     passwordResetExpires  DateTime?
     passwordResetVerified Boolean   @default(false)
+    ownerVerificationStatus String?
+    ownerVerifiedAt          DateTime?
+    ownerVerificationReason  String?
+    ownerVerifiedById        Int?
 
     venues   Venue[]
     bookings Booking[]
     reviews  Review[]
     auditLogs AuditLog[]
     payoutAccount PayoutAccount?
+    resolvedComplaints Complaint[] @relation("ComplaintResolver")
 
     @@index([passwordResetCode])
     @@index([passwordResetToken])
@@ -42,7 +47,7 @@ model Venue {
     owner   User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
 
     name            String
-    sportCategory   SportCategory
+    sportCategory   String
     pitchSize       PitchSize
     surface         PitchSurface
     description     String
@@ -72,6 +77,8 @@ model Venue {
     paymentRecipient     String?
     paymentRecipientName String?
     deletedAt            DateTime?
+    reviewedById         Int?
+    reviewedAt           DateTime?
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
@@ -149,6 +156,44 @@ model AuditLog {
     @@index([actorId, createdAt])
 }
 
+model SportCategoryRecord {
+    id             Int      @id @default(autoincrement())
+    slug           String   @unique
+    name           String
+    normalizedName String   @unique
+    description    String?
+    isActive       Boolean  @default(true)
+    createdAt      DateTime @default(now())
+    updatedAt      DateTime @updatedAt
+
+    @@index([isActive, name])
+}
+
+model Complaint {
+    id           Int       @id @default(autoincrement())
+    category     String
+    title        String
+    description  String
+    status       String    @default("open")
+    resolution   String?
+    createdAt    DateTime  @default(now())
+    resolvedAt   DateTime?
+    resolvedById Int?
+    resolvedBy   User?     @relation("ComplaintResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+    @@index([status, category, createdAt])
+}
+
+model PlatformSetting {
+    id        Int      @id @default(autoincrement())
+    key       String   @unique
+    value     String
+    updatedBy Int
+    updatedAt DateTime @updatedAt
+
+    @@index([updatedBy])
+}
+
 model PayoutAccount {
     id                Int      @id @default(autoincrement())
     ownerId           Int      @unique
@@ -210,20 +255,28 @@ model Booking {
     startTime String
     endTime   String
 
-    totalPrice  Int
-    depositPaid Int
-    remaining   Int
+    totalPrice       Int
+    depositPaid      Int
+    remaining        Int
+    venueFeeCents    Int       @default(0)
+    serviceFeeCents  Int       @default(0)
+    totalAmountCents Int       @default(0)
+    currency         String    @default("EGP")
+    holdExpiresAt    DateTime?
+    activeSlotKey    String?   @unique
+    paymentRecipientSnapshot     String?
+    paymentRecipientNameSnapshot String?
 
     notes           String?
-    receiptUrl      String
-    receiptPublicId String
+    receiptUrl      String?
+    receiptPublicId String?
 
     status          BookingStatus @default(pending)
     rejectionReason String?
 
     createdAt DateTime @default(now())
 
-    @@unique([venueId, date, startTime])
+    @@index([venueId, date, startTime])
     @@index([playerId])
     @@index([venueId, date])
 }
@@ -233,4 +286,6 @@ enum BookingStatus {
     confirmed
     rejected
     cancelled
+    pending_payment
+    expired
 }

@@ -13,6 +13,7 @@ const {
   intervalsOverlap,
   isActiveBooking,
   isFutureBooking,
+  moneyFromCents,
   pageItems,
   pagination,
   parseLocalDate,
@@ -108,7 +109,14 @@ const toPublicOwnerVenue = (venue) => {
   return {
     ...data,
     bookingsCount: bookings.length,
-    revenue: confirmed.reduce((sum, booking) => sum + booking.totalPrice, 0),
+    revenue: moneyFromCents(
+      confirmed.reduce(
+        (sum, booking) =>
+          sum +
+          (Number(booking.venueFeeCents) || Number(booking.totalPrice) * 100),
+        0,
+      ),
+    ),
     rating: activeReviews.length
       ? Number(
           (

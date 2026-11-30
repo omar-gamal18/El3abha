@@ -6,6 +6,7 @@ const upload = require("../middlewares/upload.middleware");
 const {
   getVenueSlots,
   createBooking,
+  submitBookingReceipt,
   getMyBookings,
   getBookingById,
   getVenueBookings,
@@ -24,6 +25,15 @@ router.post(
   allowedTo("PLAYER"),
   upload.single("receipt"),
   createBooking,
+);
+
+router.post(
+  "/bookings/:id/receipt",
+  protect,
+  allowedTo("PLAYER"),
+  ownerId,
+  upload.single("receipt"),
+  submitBookingReceipt,
 );
 
 router.get("/bookings/my", protect, allowedTo("PLAYER"), getMyBookings);

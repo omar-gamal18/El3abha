@@ -9,6 +9,7 @@ const authRouter = require("./routes/auth.route");
 const venueRoutes = require("./routes/venue.route");
 const ownerRoutes = require("./routes/owner.route");
 const bookingRoutes = require("./routes/bookings.route");
+const adminRoutes = require("./routes/admin.route");
 
 const app = express();
 
@@ -39,6 +40,7 @@ app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/venues", venueRoutes);
 app.use("/api/v1/owner", ownerRoutes);
 app.use("/api/v1", bookingRoutes);
+app.use("/api/v1/admin", adminRoutes);
 
 app.use(notFound);
 

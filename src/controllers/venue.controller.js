@@ -1,6 +1,7 @@
 const AppError = require("../utils/appError");
 const { sendSuccess } = require("../utils/apiResponse");
 const db = require("../prismaClient");
+const { expirePaymentHolds, isActiveBooking } = require("../utils/ownerApi");
 
 const {
   uploadToCloudinary,
@@ -198,13 +199,10 @@ exports.resumeVenue = async (req, res, next) => {
 
 exports.deleteVenue = async (req, res, next) => {
   const venue = await findOwnedVenue(req);
-  const bookings = await Booking.where({ venueId: venue.id }).all();
-  if (
-    bookings.some(
-      (booking) =>
-        booking.status === "pending" || booking.status === "confirmed",
-    )
-  ) {
+  const bookings = await expirePaymentHolds(
+    await Booking.where({ venueId: venue.id }).all(),
+  );
+  if (bookings.some((booking) => isActiveBooking(booking))) {
     return next(
       new AppError("Venue has active bookings and cannot be deleted", 409),
     );

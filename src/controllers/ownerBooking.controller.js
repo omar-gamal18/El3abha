@@ -135,6 +135,7 @@ const decideBooking = async (req, res, next, status) => {
       }).update({
         status,
         rejectionReason,
+        activeSlotKey: status === "rejected" ? null : booking.activeSlotKey,
       });
       if (!txBooking) return null;
 

@@ -1,17 +1,22 @@
 const { body, param, query } = require("express-validator");
 const validate = require("../middlewares/validateErrors.middleware");
 const { createVenueValidator } = require("./venu.validator");
+const db = require("../prismaClient");
 
 const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
 const bookingStates = [
   "pending",
   "PENDING_REVIEW",
+  "pending_payment",
+  "PENDING_PAYMENT",
   "confirmed",
   "CONFIRMED",
   "rejected",
   "REJECTED",
   "cancelled",
   "CANCELLED",
+  "expired",
+  "EXPIRED",
 ];
 
 const ownerVenueId = param("venueId")
@@ -185,7 +190,18 @@ const updateVenue = [
   body("description").optional().trim().isLength({ min: 10, max: 1000 }),
   body("sportCategory")
     .optional()
-    .isIn(["football", "padel", "basketball", "tennis", "squash", "volleyball"]),
+    .custom(async (value) => {
+      const categories = await db.orm.public.SportCategoryRecord.where({
+        isActive: true,
+      }).all();
+      const allowed = categories.length
+        ? categories.map((category) => category.slug)
+        : ["football", "padel", "basketball", "tennis", "squash", "volleyball"];
+      if (!allowed.includes(String(value).trim().toLocaleLowerCase())) {
+        throw new Error("Sport category is not active");
+      }
+      return true;
+    }),
   body("pitchSize")
     .optional()
     .isIn([

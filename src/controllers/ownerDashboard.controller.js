@@ -1,12 +1,14 @@
 const { sendSuccess } = require("../utils/apiResponse");
 const db = require("../prismaClient");
 const {
+  bookingAmounts,
   cairoDate,
   dateString,
   getOwnerBookings,
   getOwnerVenues,
   isActiveBooking,
   isFutureBooking,
+  moneyFromCents,
   ownerBookingResponse,
 } = require("../utils/ownerApi");
 
@@ -21,7 +23,14 @@ const buildOwnerAnalytics = async (ownerId, now = new Date()) => {
   const pending = bookings.filter((booking) => booking.status === "pending");
   const rejected = bookings.filter((booking) => booking.status === "rejected");
   const sum = (rows) =>
-    rows.reduce((total, booking) => total + booking.totalPrice, 0);
+    moneyFromCents(
+      rows.reduce(
+        (total, booking) =>
+          total +
+          (Number(booking.venueFeeCents) || Number(booking.totalPrice) * 100),
+        0,
+      ),
+    );
 
   const dailyTrend = [];
   const today = new Date(`${cairoDate(now)}T00:00:00.000Z`);
@@ -57,7 +66,7 @@ const buildOwnerAnalytics = async (ownerId, now = new Date()) => {
       playerName: booking.player.name,
       date: dateString(booking.date),
       status: booking.status,
-      amount: booking.totalPrice,
+      amount: bookingAmounts(booking).venueFee,
       currency: "EGP",
       createdAt: booking.createdAt,
     }));
