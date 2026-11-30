@@ -18,7 +18,13 @@ const {
 const Booking = db.orm.public.Booking;
 
 const safeBooking = (booking, withReceipt = false) => {
-  const { receiptPublicId, activeSlotKey, ...result } = booking;
+  const {
+    receiptPublicId,
+    activeSlotKey,
+    depositPaid,
+    remaining,
+    ...result
+  } = booking;
   Object.assign(result, bookingAmounts(booking));
   if (booking.player) {
     result.player = {

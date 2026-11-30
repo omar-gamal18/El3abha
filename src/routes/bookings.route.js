@@ -1,7 +1,8 @@
 const { Router } = require("express");
 
 const { protect, allowedTo } = require("../middlewares/auth.middleware");
-const upload = require("../middlewares/upload.middleware");
+const receiptUpload = require("../middlewares/receiptUpload.middleware");
+const validate = require("../middlewares/validateErrors.middleware");
 
 const {
   getVenueSlots,
@@ -11,6 +12,7 @@ const {
   getBookingById,
   getVenueBookings,
   updateBookingStatus,
+  cancelMyBooking,
 } = require("../controllers/bookings.controller");
 const { ownerId } = require("../validators/owner.validator");
 
@@ -23,7 +25,6 @@ router.post(
   "/bookings",
   protect,
   allowedTo("PLAYER"),
-  upload.single("receipt"),
   createBooking,
 );
 
@@ -32,11 +33,20 @@ router.post(
   protect,
   allowedTo("PLAYER"),
   ownerId,
-  upload.single("receipt"),
+  validate,
+  receiptUpload,
   submitBookingReceipt,
 );
 
 router.get("/bookings/my", protect, allowedTo("PLAYER"), getMyBookings);
+router.patch(
+  "/bookings/:id/cancel",
+  protect,
+  allowedTo("PLAYER"),
+  ownerId,
+  validate,
+  cancelMyBooking,
+);
 
 router.get(
   "/bookings/:id",

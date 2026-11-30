@@ -28,6 +28,21 @@ const cairoTime = (date = new Date()) => {
   return `${parts.hour}:${parts.minute}`;
 };
 
+const cairoWallTime = (date) => {
+  const parts = cairoParts(date);
+  return new Date(
+    Date.UTC(
+      Number(parts.year),
+      Number(parts.month) - 1,
+      Number(parts.day),
+      Number(parts.hour),
+      Number(parts.minute),
+      date.getUTCSeconds(),
+      date.getUTCMilliseconds(),
+    ),
+  );
+};
+
 const parseLocalDate = (value) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value))) return null;
   const date = new Date(`${value}T00:00:00.000Z`);
@@ -144,8 +159,6 @@ const ownerBookingResponse = (booking, includeReceipt = false) => {
     startTime: booking.startTime,
     endTime: booking.endTime,
     totalPrice: booking.totalPrice,
-    depositPaid: booking.depositPaid,
-    remaining: booking.remaining,
     ...bookingAmounts(booking),
     holdExpiresAt: booking.holdExpiresAt,
     notes: booking.notes,
@@ -228,6 +241,7 @@ module.exports = {
   cairoDate,
   cairoLocalDateString,
   cairoTime,
+  cairoWallTime,
   bookingAmounts,
   dateString,
   expirePaymentHolds,

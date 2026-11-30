@@ -140,12 +140,10 @@ exports.forgotPassword = async (req, res, next) => {
   const user = await User.first({ email });
 
   if (!user) {
-    return next(
-      new AppError(`There is no user with this email: ${req.body.email}`, 404),
-    );
+    return sendSuccess(res, null, "If the account exists, a reset code was sent", 200);
   }
 
-  const resetCode = Math.floor(100000 + Math.random() * 900000).toString();
+  const resetCode = crypto.randomInt(100000, 1000000).toString();
   const hashedResetCode = createHash(resetCode);
 
   await User.where({ email }).update({
@@ -164,7 +162,12 @@ exports.forgotPassword = async (req, res, next) => {
     return next(new AppError("Error sending the email. Try again later.", 500));
   }
 
-  return sendSuccess(res, null, "Reset code sent to your email", 200);
+  return sendSuccess(
+    res,
+    null,
+    "If the account exists, a reset code was sent",
+    200,
+  );
 };
 
 const RESET_COOKIE = "resetToken";

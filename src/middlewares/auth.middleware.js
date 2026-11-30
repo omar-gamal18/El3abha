@@ -61,6 +61,12 @@ exports.protect = async (req, res, next) => {
   next();
 };
 
+exports.optionalProtect = (req, res, next) => {
+  const authorization = req.headers.authorization;
+  if (!authorization) return next();
+  return exports.protect(req, res, next);
+};
+
 exports.allowedTo =
   (...roles) =>
   (req, res, next) => {
